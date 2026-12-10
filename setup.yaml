@@ -26,54 +26,6 @@ graphs:
     minimal_cover:
       - "(c:Cheese)-[a:agesIn:duration&type]->(r:AgingRoom)::a.type=>a.duration"
 
-  - id: "ts1"
-    category: "Real-world data"
-    name: "Ts-1"
-    name_html: "Train Services 1"
-    neo4j:
-      from_file: graphs/trains-neo4j_download.cypher
-    dependencies:
-      - "()-[t:STOPS_AT:code]->(s:Station:name)::s.name=>t.code"
-      - "(ts:TrainService:date&number&type)::ts.number,ts.date=>ts.type"
-      - "(x:TrainService:date&number&operator)-[:STOPS_AT]->()::x.number,x.date=>x.operator"
-      - "(x:TrainService:serviceid)::x.serviceid=>x"
-      - "()-[s:STOPS_AT:stopid]->()::s.stopid=>s"
-      - "()-[s:STOPS_AT:departure&stopid]->(st)::s.departure,s.stopid=>st"
-    minimal_cover:
-      - "()-[t:STOPS_AT:code]->(s:Station:name)::s.name=>t.code"
-      - "(ts:TrainService:date&number&type)::ts.number,ts.date=>ts.type"
-      - "(ts:TrainService:date&number&operator)-[:STOPS_AT]->()::ts.number,ts.date=>ts.operator"
-      - "(ts:TrainService:serviceid)-[:STOPS_AT]->()::ts.serviceid=>ts"
-      - "()-[t:STOPS_AT:stopid]->()::t.stopid=>t"
-      - "()-[t:STOPS_AT:departure&stopid]->(s)::t.stopid=>s"
-    source: "Based on \\url{https://opendata.rijdendetreinen.nl/public/services/services-2025-11.csv.gz}"
-    dependency_origin: "User provided"
-
-  - id: "ts2"
-    category: "Real-world data"
-    name: "Ts-2"
-    name_html: "Train Services 2"
-    neo4j:
-      from_file: graphs/trains-neo4j_download.cypher
-    dependencies:
-      - "()-[t:STOPS_AT:code]->(s:Station:name)::s.name=>t.code"
-      - "()-[t:STOPS_AT:code]->(s:Station:name)::t.code=>s.name"
-      - "(ts:TrainService:date&number&type)::ts.number,ts.date=>ts.type"
-      - "(x:TrainService:date&number&operator)-[:STOPS_AT]->()::x.number,x.date=>x.operator"
-      - "(x:TrainService:serviceid)::x.serviceid=>x"
-      - "()-[s:STOPS_AT:stopid]->()::s.stopid=>s"
-      - "()-[s:STOPS_AT:departure&stopid]->(st)::s.departure,s.stopid=>st"
-    minimal_cover:
-      - "()-[t:STOPS_AT:code]->(s:Station:name)::s.name=>t.code"
-      - "()-[t:STOPS_AT:code]->(s:Station:name)::t.code=>s.name"
-      - "(ts:TrainService:date&number&type)::ts.number,ts.date=>ts.type"
-      - "(ts:TrainService:date&number&operator)-[:STOPS_AT]->()::ts.number,ts.date=>ts.operator"
-      - "(ts:TrainService:serviceid)-[:STOPS_AT]->()::ts.serviceid=>ts"
-      - "()-[t:STOPS_AT:stopid]->()::t.stopid=>t"
-      - "()-[t:STOPS_AT:departure&stopid]->(s)::t.stopid=>s"
-    source: "Based on \\url{https://opendata.rijdendetreinen.nl/public/services/services-2025-11.csv.gz}"
-    dependency_origin: "User provided"
-
   - id: "off1"
     category: "Real-world data"
     name: "Off-1"
@@ -243,6 +195,56 @@ graphs:
     dependency_origin: "User provided"
     source: "Extended based on \\url{https://github.com/neo4j-partners/neo4j-transport-for-london}"
 
+
+  - id: "ts1"
+    category: "Real-world data"
+    name: "Ts-1"
+    name_html: "Train Services 1"
+    neo4j:
+      from_file: graphs/trains-neo4j_download.cypher
+    dependencies:
+      - "()-[t:STOPS_AT:code]->(s:Station:name)::s.name=>t.code"
+      - "(ts:TrainService:date&number&type)::ts.number,ts.date=>ts.type"
+      - "(x:TrainService:date&number&operator)-[:STOPS_AT]->()::x.number,x.date=>x.operator"
+      - "(x:TrainService:serviceid)::x.serviceid=>x"
+      - "()-[s:STOPS_AT:stopid]->()::s.stopid=>s"
+      - "()-[s:STOPS_AT:departure&stopid]->(st)::s.departure,s.stopid=>st"
+    minimal_cover:
+      - "()-[t:STOPS_AT:code]->(s:Station:name)::s.name=>t.code"
+      - "(ts:TrainService:date&number&type)::ts.number,ts.date=>ts.type"
+      - "(ts:TrainService:date&number&operator)-[:STOPS_AT]->()::ts.number,ts.date=>ts.operator"
+      - "(ts:TrainService:serviceid)-[:STOPS_AT]->()::ts.serviceid=>ts"
+      - "()-[t:STOPS_AT:stopid]->()::t.stopid=>t"
+      - "()-[t:STOPS_AT:departure&stopid]->(s)::t.stopid=>s"
+    source: "Based on \\url{https://opendata.rijdendetreinen.nl/public/services/services-2025-11.csv.gz}"
+    dependency_origin: "User provided"
+
+  - id: "ts2"
+    category: "Real-world data"
+    name: "Ts-2"
+    name_html: "Train Services 2"
+    neo4j:
+      from_file: graphs/trains-neo4j_download.cypher
+    dependencies:
+      - "()-[t:STOPS_AT:code]->(s:Station:name)::s.name=>t.code"
+      - "()-[t:STOPS_AT:code]->(s:Station:name)::t.code=>s.name"
+      - "(ts:TrainService:date&number&type)::ts.number,ts.date=>ts.type"
+      - "(x:TrainService:date&number&operator)-[:STOPS_AT]->()::x.number,x.date=>x.operator"
+      - "(x:TrainService:serviceid)::x.serviceid=>x"
+      - "()-[s:STOPS_AT:stopid]->()::s.stopid=>s"
+      - "()-[s:STOPS_AT:departure&stopid]->(st)::s.departure,s.stopid=>st"
+    minimal_cover:
+      - "()-[t:STOPS_AT:code]->(s:Station:name)::s.name=>t.code"
+      - "()-[t:STOPS_AT:code]->(s:Station:name)::t.code=>s.name"
+      - "(ts:TrainService:date&number&type)::ts.number,ts.date=>ts.type"
+      - "(ts:TrainService:date&number&operator)-[:STOPS_AT]->()::ts.number,ts.date=>ts.operator"
+      - "(ts:TrainService:serviceid)-[:STOPS_AT]->()::ts.serviceid=>ts"
+      - "()-[t:STOPS_AT:stopid]->()::t.stopid=>t"
+      - "()-[t:STOPS_AT:departure&stopid]->(s)::t.stopid=>s"
+    source: "Based on \\url{https://opendata.rijdendetreinen.nl/public/services/services-2025-11.csv.gz}"
+    dependency_origin: "User provided"
+
+
   - id: "vie"
     name: "Vie"
     category: "Real-world data"
@@ -254,7 +256,11 @@ graphs:
       - "(s:Station:abbreviation&platform)-[c:CONNECTED_BY:name&color]->()::c.name=>s.platform"
       - "(s:Station:abbreviation&platform)::s.abbreviation=>s.platform"
       - "(s:Station:abbreviation&platform)::s.abbreviation=>s"
-
+    minimal_cover:
+      - "(s:Station:abbreviation&platform)-[c:CONNECTED_BY:name&color]->()::c.name=>c.color"
+      - "(s:Station:abbreviation&platform)-[c:CONNECTED_BY:name&color]->()::c.name=>s.platform"
+      - "(s:Station:abbreviation&platform)::s.abbreviation=>s.platform"
+      - "(s:Station:abbreviation&platform)::s.abbreviation=>s"
 
   - id: "within-n"
     category: "Redundancy pattern"
