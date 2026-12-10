@@ -259,7 +259,6 @@ graphs:
     minimal_cover:
       - "(s:Station:abbreviation&platform)-[c:CONNECTED_BY:name&color]->()::c.name=>c.color"
       - "(s:Station:abbreviation&platform)-[c:CONNECTED_BY:name&color]->()::c.name=>s.platform"
-      - "(s:Station:abbreviation&platform)::s.abbreviation=>s.platform"
       - "(s:Station:abbreviation&platform)::s.abbreviation=>s"
 
   - id: "vie2"
@@ -276,7 +275,6 @@ graphs:
     minimal_cover:
       - "(s:Station:abbreviation&platform)-[c:CONNECTED_BY:name&color]->()::c.name=>c.color"
       - "(s:Station:abbreviation&platform)-[c:CONNECTED_BY:name&color]->()::c.name=>s.platform"
-      - "(s:Station:abbreviation&platform)::s.abbreviation=>s.platform"
       - "(s:Station:abbreviation&platform)::s.abbreviation=>s"
 
 
