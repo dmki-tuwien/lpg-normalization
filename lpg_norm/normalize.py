@@ -299,7 +299,7 @@ RETURN DISTINCT label;"""
         else:
             transformation_queries.add(
                 f"""
-MERGE (newNode:{new_label} {{{left_properties_gql}}}) ON CREATE SET {right_properties_gql}
+MERGE (newNode:{new_label} {{{left_properties_gql}}}) ON CREATE SET {right_properties_gql[2:]}
 """
             )
 
