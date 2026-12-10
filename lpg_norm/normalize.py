@@ -250,22 +250,44 @@ RETURN DISTINCT label;"""
 
     def _reify_and_extract_to_new_node(
             edge: Edge,
-            inter_dep: GOFD,
+            dep: GOFD,
             new_label: str,
-            new_properties_gql: str,
+            left_properties: list[str],
+            right_properties: list[str]
     ):
-        edge_label = next(iter(edge.labels))
+        """
 
-        # the "naive" way of encoding it
+        :param edge:
+        :param dep:
+        :param new_label:
+        :param left_properties:
+        :param right_properties:
+        :return:
+        """
+        edge_label: str = next(iter(edge.labels))
+        """The label of the edge to be reified.
+        
+        Using next(iter(str)) is safe, as there is only one label anyways."""
+
+        left_properties_gql: str = ", ".join(f"{pascalcase(s := str(ref))} : {s}" for ref in left_properties)
+        """The left properties of a dep. formatted to be used within a GQL "MERGE" statement"""
+
+        right_properties_gql: str
+        """The right properties of a dep. formatted to be used within a GQL "ON CREATE SET" statement"""
+        if len(right_properties) > 0:
+            right_properties_gql = ", " + ", ".join(f"newNode.{pascalcase(s := str(ref))} = {s}" for ref in right_properties)
+        else:
+            right_properties_gql = ""
+
         transformation_queries.add(
             f"""
-        {inter_dep.pattern.to_gql_match_where_string()} 
+        {dep.pattern.to_gql_match_where_string()} 
         CREATE (x{i}:{edge_label})
         CREATE ({edge.src.symbol})-[:SRC_{edge_label}]->(x{i})
         CREATE (x{i})-[:TGT_{edge_label}]->({edge.tgt.symbol})
-        MERGE (newNode:{new_label} {{{new_properties_gql}}})
+        MERGE (newNode:{new_label} {{{left_properties_gql}}})
         MERGE (x{i})-[:{new_label.upper()}]->(newNode)
-        ON CREATE SET x{i} += properties({edge.symbol})
+        ON CREATE SET x{i} += properties({edge.symbol}){right_properties_gql}
     """
         )  # Reification may have already happened for another dep. --> Merge!
 
@@ -324,13 +346,14 @@ RETURN DISTINCT label;"""
                             _create_index_for_edge(edge)
 
 
-                            new_properties_gql: str = ", ".join(f"{pascalcase(s := str(ref))} : {s}" for ref in new_props)
+                        #    new_properties_gql: str = ", ".join(f"{pascalcase(s := str(ref))} : {s}" for ref in new_props)
 
                             _reify_and_extract_to_new_node(
                                 edge,
                                 dep,
                                 new_label,
-                                new_properties_gql,
+                                left_properties=[str(ref) for ref in left_property_variables],
+                                right_properties=[str(right_ref)]
                             )
 
                             rand = _get_random_string()
@@ -416,7 +439,8 @@ REMOVE {", ".join(map(str, left_property_variables))}"""
                                 edge,
                                 dep,
                                 new_label,
-                                new_properties_gql,
+                                left_properties=[str(ref) for ref in left_property_variables],
+                                right_properties=[]
                             )
 
                             delete_queries.add(
@@ -684,7 +708,8 @@ REMOVE {", ".join(map(str, right_property_variables.union(left_property_variable
                     edge,
                     dep,
                     new_label,
-                    new_properties_gql,
+                    left_properties=[str(ref) for ref in left_property_variables],
+                    right_properties=[str(ref) for ref in right_property_variables],
                 )
 
                 delete_queries.add(
