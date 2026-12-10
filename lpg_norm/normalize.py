@@ -283,6 +283,7 @@ RETURN DISTINCT label;"""
             right_properties_gql = ""
 
         if edge_label not in reified_edges:
+            # For permanent fix: retrieve the properties of the edge using Cypher and Merge with them instead of the very first create
             transformation_queries.add(
                 f"""
             {dep.pattern.to_gql_match_where_string()} 
@@ -295,6 +296,12 @@ RETURN DISTINCT label;"""
         """
             )  # Reification may have already happened for another dep. --> Merge! TODO! Merge buggy!
             reified_edges.add(edge_label)
+        else:
+            transformation_queries.add(
+                f"""
+MERGE (newNode:{new_label} {{{left_properties_gql}}}) ON CREATE SET {right_properties_gql}
+"""
+            )
 
     # Phase 0: Filter deps (useful for the evaluation.)
     deps = _filter_dependencies(dep_filter, deps)
