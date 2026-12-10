@@ -100,8 +100,8 @@ def perform_graph_native_normalization(
             while not responsive:
                 responsive = True
                 try:
-                    session.run(query)
                     logger.query(query)
+                    session.run(query)
                 except neo4j.exceptions.TransientError:
                     # Neo4j may still be busy with the previous query
                     responsive = False
@@ -218,9 +218,11 @@ def perform_graph_native_normalization(
                 existing_labels: list[str] = []
 
                 with driver.session(database=database) as session:
-                    result = session.run("""MATCH (n)
+                    query: str = """MATCH (n)
 UNWIND labels(n) AS label
-RETURN DISTINCT label;""")
+RETURN DISTINCT label;"""
+                    logger.query(query)
+                    result = session.run(query)
                     existing_labels = [record["label"] for record in result]
 
                 llm_client = OpenAI(
@@ -832,8 +834,8 @@ WITH
 COUNT([{",".join(pascalcase(str(ref)) for ref in  dep.right)}]) AS card
 RETURN avg(card)=1 AS res
 """
-        res = session.run(query)
         logger.query(query)
+        res = session.run(query)
         record = res.single()
         if record is not None and not record["res"]:
             logger.error(f'The dependency "{dep}" is not functional!')
