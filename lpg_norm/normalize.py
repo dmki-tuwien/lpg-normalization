@@ -84,6 +84,9 @@ def perform_graph_native_normalization(
     """The types of transformations in the order they were applied."""
     applied_transformations: list[str] = []
 
+    """A set of already reified edges per scope"""
+    reified_edges: set = set() # TODO improve
+
     """Keeps track of the fresh labels."""
     labels: dict[str, str] = {}
 
@@ -108,7 +111,7 @@ def perform_graph_native_normalization(
                     time.sleep(1)
 
     def _create_index_for_edge(edge: Edge):
-        """Creates a range of indices that facilitate transforamtions involving edges.
+        """Creates a range of indices that facilitate transformations involving edges.
 
         :param edge: The edge to create indices for.
         :type edge: Edge"""
@@ -279,17 +282,19 @@ RETURN DISTINCT label;"""
         else:
             right_properties_gql = ""
 
-        transformation_queries.add(
-            f"""
-        {dep.pattern.to_gql_match_where_string()} 
-        CREATE (x{i}:{edge_label})
-        CREATE ({edge.src.symbol})-[:SRC_{edge_label}]->(x{i})
-        CREATE (x{i})-[:TGT_{edge_label}]->({edge.tgt.symbol})
-        MERGE (newNode:{new_label} {{{left_properties_gql}}})
-        MERGE (x{i})-[:{new_label.upper()}]->(newNode)
-        ON CREATE SET x{i} += properties({edge.symbol}){right_properties_gql}
-    """
-        )  # Reification may have already happened for another dep. --> Merge!
+        if edge_label not in reified_edges:
+            transformation_queries.add(
+                f"""
+            {dep.pattern.to_gql_match_where_string()} 
+            CREATE (x{i}:{edge_label})
+            CREATE ({edge.src.symbol})-[:SRC_{edge_label}]->(x{i})
+            CREATE (x{i})-[:TGT_{edge_label}]->({edge.tgt.symbol})
+            MERGE (newNode:{new_label} {{{left_properties_gql}}})
+            MERGE (x{i})-[:{new_label.upper()}]->(newNode)
+            ON CREATE SET x{i} += properties({edge.symbol}){right_properties_gql}
+        """
+            )  # Reification may have already happened for another dep. --> Merge! TODO! Merge buggy!
+            reified_edges.add(edge_label)
 
     # Phase 0: Filter deps (useful for the evaluation.)
     deps = _filter_dependencies(dep_filter, deps)
