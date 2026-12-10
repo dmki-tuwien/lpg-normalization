@@ -262,6 +262,24 @@ graphs:
       - "(s:Station:abbreviation&platform)::s.abbreviation=>s.platform"
       - "(s:Station:abbreviation&platform)::s.abbreviation=>s"
 
+  - id: "vie2"
+    name: "Vie2"
+    category: "Real-world data"
+    name_html: "Wiener U-Bahn (small)"
+    neo4j:
+      from_file: graphs/ubahn_wien_download_small.cypher
+    dependencies:
+      - "(s:Station:abbreviation&platform)-[c:CONNECTED_BY:name&color]->()::c.name=>c.color"
+      - "(s:Station:abbreviation&platform)-[c:CONNECTED_BY:name&color]->()::c.name=>s.platform"
+      - "(s:Station:abbreviation&platform)::s.abbreviation=>s.platform"
+      - "(s:Station:abbreviation&platform)::s.abbreviation=>s"
+    minimal_cover:
+      - "(s:Station:abbreviation&platform)-[c:CONNECTED_BY:name&color]->()::c.name=>c.color"
+      - "(s:Station:abbreviation&platform)-[c:CONNECTED_BY:name&color]->()::c.name=>s.platform"
+      - "(s:Station:abbreviation&platform)::s.abbreviation=>s.platform"
+      - "(s:Station:abbreviation&platform)::s.abbreviation=>s"
+
+
   - id: "within-n"
     category: "Redundancy pattern"
     name: "$\\psi_\\text{within-n}"
